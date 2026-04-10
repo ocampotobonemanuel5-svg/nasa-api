@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>App Web CRUD con JWT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Serif+Display:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Node.js + Express + MySQL + JWT</p>
+          <h1>App web completa para evidenciar autenticacion y CRUD.</h1>
+          <p class="hero-text">
+            Esta interfaz consume la API REST del proyecto, guarda el token JWT y
+            permite registrar usuarios, iniciar sesion y administrar productos.
+          </p>
+          <div class="hero-badges">
+            <span>Frontend web</span>
+            <span>API REST</span>
+            <span>MySQL</span>
+            <span>Railway-ready</span>
+          </div>
+        </div>
+        <div class="hero-card">
+          <h2>Estado rapido</h2>
+          <ul>
+            <li><strong>Backend:</strong> conectado con XAMPP</li>
+            <li><strong>Seguridad:</strong> JWT obligatorio para CRUD</li>
+            <li><strong>Base de datos:</strong> tabla `usuarios` y `productos`</li>
+          </ul>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="panel auth-panel">
+          <div class="panel-heading">
+            <h2>Acceso</h2>
+            <p>Registra un usuario o inicia sesion para obtener el token.</p>
+          </div>
+
+          <div class="auth-grid">
+            <form id="register-form" class="card-form">
+              <h3>Registro</h3>
+              <label for="register-name">Nombre</label>
+              <input id="register-name" name="nombre" type="text" required />
+
+              <label for="register-email">Correo</label>
+              <input id="register-email" name="email" type="email" required />
+
+              <label for="register-password">Contrasena</label>
+              <input id="register-password" name="password" type="password" required />
+
+              <button type="submit">Registrar usuario</button>
+            </form>
+
+            <form id="login-form" class="card-form">
+              <h3>Inicio de sesion</h3>
+              <label for="login-email">Correo</label>
+              <input id="login-email" name="email" type="email" required />
+
+              <label for="login-password">Contrasena</label>
+              <input id="login-password" name="password" type="password" required />
+
+              <button type="submit">Iniciar sesion</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel token-panel">
+          <div class="panel-heading">
+            <h2>Sesion JWT</h2>
+            <p>El token se guarda en el navegador para consumir las rutas protegidas.</p>
+          </div>
+
+          <div class="token-actions">
+            <button id="load-products" type="button">Cargar productos</button>
+            <button id="logout" type="button" class="secondary">Cerrar sesion</button>
+          </div>
+
+          <label for="token-box">Token actual</label>
+          <textarea id="token-box" rows="5" readonly></textarea>
+          <div id="session-user" class="session-user">Sin sesion iniciada.</div>
+        </section>
+
+        <section class="panel product-panel">
+          <div class="panel-heading">
+            <h2>CRUD de productos</h2>
+            <p>Crea, edita, consulta y elimina registros usando el token JWT.</p>
+          </div>
+
+          <form id="product-form" class="product-form">
+            <input id="product-id" type="hidden" />
+
+            <label for="product-name">Nombre</label>
+            <input id="product-name" type="text" required />
+
+            <label for="product-description">Descripcion</label>
+            <textarea id="product-description" rows="3"></textarea>
+
+            <label for="product-price">Precio</label>
+            <input id="product-price" type="number" min="0" step="0.01" required />
+
+            <label for="product-stock">Stock</label>
+            <input id="product-stock" type="number" min="0" required />
+
+            <div class="form-actions">
+              <button type="submit">Guardar producto</button>
+              <button id="cancel-edit" type="button" class="secondary">Cancelar edicion</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Descripcion</th>
+                  <th>Precio</th>
+                  <th>Stock</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="products-table">
+                <tr>
+                  <td colspan="6">Inicia sesion y carga los productos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel log-panel">
+          <div class="panel-heading">
+            <h2>Bitacora de acciones</h2>
+            <p>Util para la demostracion en clase o la grabacion de evidencia.</p>
+          </div>
+          <div id="status-message" class="status-box">
+            La aplicacion web esta lista para usar.
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+  </html>
