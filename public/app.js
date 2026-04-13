@@ -74,6 +74,10 @@ async function apiFetch(path, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
+    if (response.status === 401) {
+      clearSession();
+    }
+
     throw new Error(data.message || "Ocurrio un error en la solicitud.");
   }
 
@@ -114,6 +118,24 @@ function renderProducts(products) {
       `
     )
     .join("");
+}
+
+async function restoreSession() {
+  const token = getToken();
+
+  if (!token) {
+    return;
+  }
+
+  try {
+    const response = await apiFetch("/auth/me", { method: "GET" });
+    localStorage.setItem(USER_KEY, JSON.stringify(response.user));
+    renderSession();
+    await loadProducts();
+  } catch (error) {
+    clearSession();
+    setStatus("La sesion guardada ya no es valida. Inicia sesion nuevamente.", true);
+  }
 }
 
 async function loadProducts() {
@@ -266,7 +288,5 @@ logoutButton.addEventListener("click", () => {
 renderSession();
 
 if (getToken()) {
-  loadProducts().catch(() => {
-    setStatus("No fue posible restaurar la sesion guardada.", true);
-  });
+  restoreSession();
 }

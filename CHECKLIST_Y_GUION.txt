@@ -1,0 +1,89 @@
+CHECKLIST RAILWAY
+
+1. Subir este proyecto a GitHub.
+2. Entrar a Railway y crear un proyecto nuevo.
+3. Agregar un servicio MySQL.
+4. Agregar un servicio usando el repositorio de GitHub.
+5. En el servicio web, revisar la seccion Variables.
+6. Confirmar que Railway haya generado variables como:
+   MYSQLHOST
+   MYSQLPORT
+   MYSQLUSER
+   MYSQLPASSWORD
+   MYSQLDATABASE
+   MYSQL_URL
+7. Agregar manualmente la variable:
+   JWT_SECRET=una_clave_larga_y_segura
+8. Si Railway requiere SSL para MySQL, agregar:
+   DB_SSL=true
+9. Importar el archivo database.sql en la base de datos MySQL de Railway.
+10. Desplegar el servicio web.
+11. Copiar la URL publica generada por Railway.
+
+
+CHECKLIST POSTMAN
+
+1. Importar el archivo:
+   postman/api-sql.postman_collection.json
+2. Importar el environment segun el caso:
+   postman/api-sql.local.postman_environment.json
+   o
+   postman/api-sql.railway.postman_environment.json
+3. Editar la variable baseUrl.
+   Local:
+   http://localhost:3000
+   Railway:
+   https://tu-app.up.railway.app
+4. Ejecutar Health Check.
+5. Ejecutar Login con el usuario demo:
+   email: admin@demo.com
+   password: 123456
+6. Verificar que Postman guarde automaticamente el token JWT.
+7. Ejecutar Sesion Actual.
+8. Ejecutar Listar Productos.
+9. Ejecutar Crear Producto.
+10. Ejecutar Actualizar Producto.
+11. Ejecutar Eliminar Producto.
+
+
+ORDEN RECOMENDADO PARA LA EVIDENCIA
+
+1. Mostrar GET /api/health para validar que la API y MySQL estan funcionando.
+2. Mostrar el login exitoso.
+3. Mostrar el token JWT generado.
+4. Mostrar GET /api/auth/me para validar la sesion.
+5. Mostrar el CRUD completo de productos.
+6. Explicar que las rutas /api/productos estan protegidas con Bearer Token.
+7. Mostrar que tambien existe una app web que consume la misma API.
+8. Explicar que el proyecto esta listo para Railway.
+
+
+SI ALGO FALLA EN RAILWAY
+
+1. Revisar que el servicio web y la base MySQL esten dentro del mismo proyecto.
+2. Confirmar que database.sql fue importado correctamente.
+3. Verificar que JWT_SECRET exista.
+4. Si hay error de SSL o TLS, probar con DB_SSL=true.
+5. Si faltan tablas o datos, volver a importar database.sql.
+
+
+GUION CORTO PARA EXPONER
+
+Este proyecto consiste en una app web con una API REST desarrollada en Node.js y Express, conectada a MySQL. La aplicacion permite registrar usuarios, iniciar sesion y realizar operaciones CRUD sobre productos. Para la seguridad, implemente autenticacion con JWT, de manera que las rutas de productos estan protegidas y solo pueden usarse con un token valido.
+
+La base de datos fue estructurada en MySQL con las tablas usuarios y productos, incluyendo validaciones, datos semilla y un usuario demo para pruebas. Ademas, el proyecto quedo preparado para ejecutarse localmente con XAMPP y tambien para desplegarse en Railway usando variables de entorno.
+
+Para probar el funcionamiento, inclui una coleccion de Postman que permite hacer el flujo completo: verificar el estado de la API, iniciar sesion, validar el token y ejecutar el CRUD de productos. Tambien se incluye una interfaz web en la carpeta public para consumir la misma API desde el navegador.
+
+En resumen, el proyecto cumple con los requisitos solicitados: app web, MySQL, API REST en Node.js y Express, operaciones CRUD, autenticacion JWT y despliegue compatible con Railway.
+
+
+GUION MAS NATURAL PARA DECIRLO DE MEMORIA
+
+En este proyecto desarrolle una app web conectada a una API REST hecha con Node.js y Express, usando MySQL como base de datos. La aplicacion permite registrar usuarios, iniciar sesion y hacer operaciones CRUD sobre productos.
+
+Para la seguridad implemente JWT, por eso las rutas de productos estan protegidas y solo funcionan con un token valido. Tambien deje la base de datos organizada con tablas, validaciones, datos de prueba y un usuario demo para facilitar la demostracion.
+
+Ademas de funcionar en local con XAMPP, el proyecto tambien quedo preparado para desplegarse en Railway. Para las pruebas, inclui una coleccion de Postman que permite revisar el estado de la API, iniciar sesion, validar el token y ejecutar todo el CRUD. Tambien hay una interfaz web que consume esa misma API.
+
+Con esto se cumple lo pedido: app web, base de datos MySQL, operaciones CRUD, API REST en Node.js y Express, autenticacion con JWT y compatibilidad con Railway.

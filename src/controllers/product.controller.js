@@ -1,5 +1,36 @@
 const pool = require("../config/db");
 
+function parseProductId(id) {
+  const parsedId = Number(id);
+  return Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
+}
+
+function validateProductPayload({ nombre, precio, stock }) {
+  const cleanName = nombre ? nombre.trim() : "";
+  const numericPrice = Number(precio);
+  const numericStock = Number(stock);
+
+  if (!cleanName || precio === undefined || stock === undefined) {
+    return { error: "Nombre, precio y stock son obligatorios." };
+  }
+
+  if (Number.isNaN(numericPrice) || numericPrice < 0) {
+    return { error: "El precio debe ser un numero mayor o igual a 0." };
+  }
+
+  if (!Number.isInteger(numericStock) || numericStock < 0) {
+    return { error: "El stock debe ser un numero entero mayor o igual a 0." };
+  }
+
+  return {
+    value: {
+      nombre: cleanName,
+      precio: numericPrice,
+      stock: numericStock,
+    },
+  };
+}
+
 async function getProducts(_req, res) {
   try {
     const [products] = await pool.query("SELECT * FROM productos ORDER BY id DESC");
@@ -10,8 +41,14 @@ async function getProducts(_req, res) {
 }
 
 async function getProductById(req, res) {
+  const productId = parseProductId(req.params.id);
+
+  if (!productId) {
+    return res.status(400).json({ message: "El id del producto no es valido." });
+  }
+
   try {
-    const [products] = await pool.query("SELECT * FROM productos WHERE id = ?", [req.params.id]);
+    const [products] = await pool.query("SELECT * FROM productos WHERE id = ?", [productId]);
 
     if (products.length === 0) {
       return res.status(404).json({ message: "Producto no encontrado." });
@@ -25,25 +62,31 @@ async function getProductById(req, res) {
 
 async function createProduct(req, res) {
   const { nombre, descripcion, precio, stock } = req.body;
+  const validation = validateProductPayload({ nombre, precio, stock });
 
-  if (!nombre || precio === undefined || stock === undefined) {
-    return res.status(400).json({ message: "Nombre, precio y stock son obligatorios." });
+  if (validation.error) {
+    return res.status(400).json({ message: validation.error });
   }
 
   try {
     const [result] = await pool.query(
       "INSERT INTO productos (nombre, descripcion, precio, stock) VALUES (?, ?, ?, ?)",
-      [nombre, descripcion || null, precio, stock]
+      [
+        validation.value.nombre,
+        descripcion ? descripcion.trim() : null,
+        validation.value.precio,
+        validation.value.stock,
+      ]
     );
 
     return res.status(201).json({
       message: "Producto creado correctamente.",
       product: {
         id: result.insertId,
-        nombre,
-        descripcion: descripcion || null,
-        precio,
-        stock,
+        nombre: validation.value.nombre,
+        descripcion: descripcion ? descripcion.trim() : null,
+        precio: validation.value.precio,
+        stock: validation.value.stock,
       },
     });
   } catch (error) {
@@ -53,15 +96,27 @@ async function createProduct(req, res) {
 
 async function updateProduct(req, res) {
   const { nombre, descripcion, precio, stock } = req.body;
+  const productId = parseProductId(req.params.id);
+  const validation = validateProductPayload({ nombre, precio, stock });
 
-  if (!nombre || precio === undefined || stock === undefined) {
-    return res.status(400).json({ message: "Nombre, precio y stock son obligatorios." });
+  if (!productId) {
+    return res.status(400).json({ message: "El id del producto no es valido." });
+  }
+
+  if (validation.error) {
+    return res.status(400).json({ message: validation.error });
   }
 
   try {
     const [result] = await pool.query(
       "UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ? WHERE id = ?",
-      [nombre, descripcion || null, precio, stock, req.params.id]
+      [
+        validation.value.nombre,
+        descripcion ? descripcion.trim() : null,
+        validation.value.precio,
+        validation.value.stock,
+        productId,
+      ]
     );
 
     if (result.affectedRows === 0) {
@@ -71,11 +126,11 @@ async function updateProduct(req, res) {
     return res.json({
       message: "Producto actualizado correctamente.",
       product: {
-        id: Number(req.params.id),
-        nombre,
-        descripcion: descripcion || null,
-        precio,
-        stock,
+        id: productId,
+        nombre: validation.value.nombre,
+        descripcion: descripcion ? descripcion.trim() : null,
+        precio: validation.value.precio,
+        stock: validation.value.stock,
       },
     });
   } catch (error) {
@@ -84,8 +139,14 @@ async function updateProduct(req, res) {
 }
 
 async function deleteProduct(req, res) {
+  const productId = parseProductId(req.params.id);
+
+  if (!productId) {
+    return res.status(400).json({ message: "El id del producto no es valido." });
+  }
+
   try {
-    const [result] = await pool.query("DELETE FROM productos WHERE id = ?", [req.params.id]);
+    const [result] = await pool.query("DELETE FROM productos WHERE id = ?", [productId]);
 
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: "Producto no encontrado." });
@@ -104,4 +165,3 @@ module.exports = {
   updateProduct,
   deleteProduct,
 };
-
